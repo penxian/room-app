@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
 
 export const runtime = 'edge'
 
 export async function GET(req: NextRequest) {
-  const supabase = createClient()
-  // 查询用户表（Supabase 需开启服务端权限，或用 service_role key）
+  const supabase = createAdminClient()
   const { data, error } = await supabase.auth.admin.listUsers()
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -22,7 +21,7 @@ export async function GET(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const { id } = await req.json() as { id: string }
-  const supabase = createClient()
+  const supabase = createAdminClient()
   const { error } = await supabase.auth.admin.deleteUser(id)
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -32,7 +31,7 @@ export async function DELETE(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   const { id, email } = await req.json() as { id: string, email: string }
-  const supabase = createClient()
+  const supabase = createAdminClient()
   const { data, error } = await supabase.auth.admin.updateUserById(id, { email })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
